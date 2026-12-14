@@ -1,0 +1,1 @@
+{"display": {"icon": {"item": "minecraft:spider_eye"}, "title": {"text": "Ya lo ves tambien"}, "description": {"text": "Perdiste la cordura"}, "frame": "task", "show_toast": true, "announce_to_chat": true, "hidden": false}, "criteria": {"c": {"trigger": "minecraft:impossible"}}, "parent": "umbra:root"}

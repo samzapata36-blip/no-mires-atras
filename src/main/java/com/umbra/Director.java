@@ -46,11 +46,15 @@ public class Director {
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
-        if (p.isSpectator()) return;
+        if (p.isSpectator() || !p.isAlive() || Sueno.soñando(p)) return;
 
         int quedan = espera.getOrDefault(p.getUUID(), 20 * 40) - 1;
         if (quedan > 0) {
             espera.put(p.getUUID(), quedan);
+            return;
+        }
+        if (Mundo.enPaz(p)) {
+            espera.put(p.getUUID(), 200);
             return;
         }
         ServerLevel level = p.serverLevel();
@@ -81,7 +85,7 @@ public class Director {
         if (cueva) {
             evento(p, r.nextBoolean() ? "cueva" : "susurro");
         } else if (level.isNight()) {
-            String[] lista = {"acechador", "observador", "pesadilla", "puertas", "susurro", "alto"};
+            String[] lista = {"acechador", "observador", "pesadilla", "puertas", "susurro", "alto", "glitch", "gris", "pantalla"};
             evento(p, lista[r.nextInt(lista.length)]);
         } else if (noche >= 1 && r.nextInt(3) == 0) {
             evento(p, r.nextBoolean() ? "observador" : "mensaje");
@@ -89,6 +93,7 @@ public class Director {
     }
 
     void evento(ServerPlayer p, String nombre) {
+        if (Sueno.soñando(p)) return;
         ServerLevel level = p.serverLevel();
         RandomSource r = p.getRandom();
         switch (nombre) {
@@ -124,6 +129,17 @@ public class Director {
                     sonar(p, SoundEvents.WARDEN_NEARBY_CLOSEST, 0.6F);
                     Logros.dar(p, "alto");
                 }
+            }
+            case "glitch" -> {
+                if (aparecer(p, Umbra.GLITCH.get(), 10, 18, false)) Red.efecto(p, Red.GLITCH, 25);
+            }
+            case "gris" -> {
+                Red.efecto(p, Red.GRIS, 20 * 30);
+                sonar(p, SoundEvents.AMBIENT_CAVE.value(), 0.5F);
+            }
+            case "pantalla" -> Red.efecto(p, Red.GLITCH, 40);
+            case "minero" -> {
+                if (aparecer(p, Umbra.MINERO.get(), 10, 20, true)) Sonidos.tocar(p, Sonidos.CADENAS, 6);
             }
             case "mensaje" -> mensaje(p);
             case "hablar" -> mente.observar(p);
@@ -199,7 +215,7 @@ public class Director {
     public void comandos(RegisterCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> raiz = Commands.literal("nomires")
                 .requires(s -> s.hasPermission(2));
-        for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto"}) {
+        for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto", "glitch", "gris", "pantalla"}) {
             raiz.then(Commands.literal(n).executes(c -> {
                 evento(c.getSource().getPlayerOrException(), n);
                 return 1;

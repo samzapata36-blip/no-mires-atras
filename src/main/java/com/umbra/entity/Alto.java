@@ -66,6 +66,20 @@ public class Alto extends HorrorEntity {
         };
     }
 
+    /** Si te atrapa, te mata y desaparece. */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity victima) {
+        if (victima instanceof net.minecraft.server.level.ServerPlayer p && !p.isCreative() && !p.isSpectator()) {
+            com.umbra.Red.efecto(p, com.umbra.Red.GLITCH, 40);
+            com.umbra.Sonidos.tocar(p, com.umbra.Sonidos.GRITO, 1);
+            swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            p.hurt(damageSources().mobAttack(this), 10000.0F);
+            desvanecer();
+            return true;
+        }
+        return super.doHurtTarget(victima);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
@@ -84,6 +98,14 @@ public class Alto extends HorrorEntity {
         }
 
         if (objetivo == null) return;
+
+        // Persecucion: latidos, mundo gris y bordes rojos
+        if (objetivo instanceof net.minecraft.server.level.ServerPlayer p && tickCount % 20 == 1) {
+            com.umbra.Red.efecto(p, com.umbra.Red.PERSECUCION, 30);
+            com.umbra.Red.efecto(p, com.umbra.Red.GRIS, 30);
+            com.umbra.Sonidos.tocar(p, com.umbra.Sonidos.LATIDO, 0);
+            if (tickCount % 100 == 1) com.umbra.Sonidos.tocar(p, com.umbra.Sonidos.ZUMBIDO, 0);
+        }
 
         // Nada directo hacia ti, por la superficie o buceando
         if (isInWater()) {

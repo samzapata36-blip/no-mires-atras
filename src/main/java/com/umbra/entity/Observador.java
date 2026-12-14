@@ -8,6 +8,8 @@ import net.minecraft.world.level.Level;
 /** Solo observa desde lejos. Si te acercas, ya no esta. */
 public class Observador extends HorrorEntity {
     private int mirado = 0;
+    /** El de las ventanas puede quedarse cerca. */
+    public boolean cercano = false;
 
     public Observador(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
@@ -32,6 +34,6 @@ public class Observador extends HorrorEntity {
         yBodyRot = giro;
         yHeadRot = giro;
         if (loMira(p)) mirado++;
-        if (distanceTo(p) < 12 || mirado > 40) desvanecer();
+        if (distanceTo(p) < (cercano ? 2 : 12) || mirado > 40) desvanecer();
     }
 }

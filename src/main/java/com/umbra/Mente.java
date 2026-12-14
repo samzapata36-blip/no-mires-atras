@@ -135,7 +135,44 @@ public class Mente {
             {"juego|minecraft|mod", "Crees que esto es un juego?"},
             {"real|verdad|mentira", "Mira detras de tu silla."},
             {"dios", "Aqui no te escucha."},
-            {"jaja|jajaja|xd", "Riete ahora."}
+            {"jaja|jajaja|xd", "Riete ahora."},
+            {"sangre", "No es tuya. Todavia."},
+            {"ojos", "Los tengo abiertos."},
+            {"espejo", "No te acerques al espejo."},
+            {"puerta", "Ya la abri."},
+            {"ventana", "Me asomo cuando quiero."},
+            {"sombra", "La tuya se mueve sola."},
+            {"fantasma", "Peor que eso."},
+            {"demonio", "Me han llamado cosas mas amables."},
+            {"herobrine", "No pronuncies ese nombre."},
+            {"elias", "Elias no puede contestar."},
+            {"sotano", "No bajes."},
+            {"pozo", "Alguien sigue ahi."},
+            {"bosque", "Los arboles tambien escuchan."},
+            {"agua|lago|mar", "Se nadar."},
+            {"fuego", "El fuego no me conoce."},
+            {"perro|gato|lobo", "Ellos si me ven."},
+            {"aldeano|aldea", "Ya no queda nadie despierto."},
+            {"comida|hambre", "Guarda algo para mi."},
+            {"familia|mama|papa", "Ellos no estan aqui."},
+            {"solo|sola", "Nunca lo estas."},
+            {"seguro|segura|a salvo", "No."},
+            {"secreto", "Se todos los tuyos."},
+            {"historia|cuentame", "Duerme y te la enseno."},
+            {"ritual", "Obsidiana llorosa. Trae un hueso."},
+            {"hueso", "Eso me sirve."},
+            {"cuerda|cadenas", "El minero las arrastra."},
+            {"minero", "Lleva mucho tiempo esperando compania."},
+            {"alto|gigante", "No le gustan los techos bajos."},
+            {"tumba|cementerio", "Hay una libre."},
+            {"cancion|musica", "La cantaba antes de perder la voz."},
+            {"frio", "Es porque estoy cerca."},
+            {"reloj|hora|tiempo", "Se te esta acabando."},
+            {"ayer", "Ayer entre a tu casa."},
+            {"manana", "Puede que no llegue."},
+            {"gracias", "No me des las gracias."},
+            {"si", "Sabia que dirias eso."},
+            {"no", "Si."}
     };
 
     @SubscribeEvent
@@ -219,7 +256,7 @@ public class Mente {
         if (pos == null) return;
         Logros.dar(p, "estructura");
         ServerLevel level = p.serverLevel();
-        int tipo = p.getRandom().nextInt(9);
+        int tipo = p.getRandom().nextInt(15);
         if (tipo >= 3) {
             Construcciones.crear(p, tipo - 3);
             return;

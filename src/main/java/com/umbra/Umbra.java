@@ -34,7 +34,16 @@ public class Umbra {
     public static final RegistryObject<EntityType<Alto>> ALTO = ENTITIES.register("alto",
             () -> EntityType.Builder.of(Alto::new, MobCategory.MONSTER).sized(0.6F, 2.9F).build("alto"));
 
+    public static final RegistryObject<EntityType<Glitch>> GLITCH = ENTITIES.register("glitch",
+            () -> EntityType.Builder.of(Glitch::new, MobCategory.MONSTER).sized(0.6F, 1.95F).build("glitch"));
+
+    public static final RegistryObject<EntityType<Minero>> MINERO = ENTITIES.register("minero",
+            () -> EntityType.Builder.of(Minero::new, MobCategory.MONSTER).sized(0.6F, 1.95F).build("minero"));
+
     public Umbra() {
+        Red.registrar();
+        MinecraftForge.EVENT_BUS.register(new Sueno());
+        MinecraftForge.EVENT_BUS.register(new Vigilante());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTITIES.register(bus);
         Sonidos.REGISTRO.register(bus);
@@ -47,6 +56,7 @@ public class Umbra {
         director.escenas = escenas;
         MinecraftForge.EVENT_BUS.register(director);
         MinecraftForge.EVENT_BUS.register(escenas);
+        MinecraftForge.EVENT_BUS.register(new Mundo(director, escenas));
     }
 
     private void atributos(EntityAttributeCreationEvent e) {
@@ -54,6 +64,8 @@ public class Umbra {
         e.put(REPTADOR.get(), stats(20, 0.33, 4));
         e.put(OBSERVADOR.get(), stats(20, 0.0, 0));
         e.put(ALTO.get(), stats(50, 0.28, 8));
+        e.put(GLITCH.get(), stats(16, 0.3, 4));
+        e.put(MINERO.get(), stats(40, 0.34, 7));
         e.put(PESADILLA.get(), stats(30, 0.27, 5));
     }
 

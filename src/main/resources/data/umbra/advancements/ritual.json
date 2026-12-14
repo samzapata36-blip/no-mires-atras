@@ -1,0 +1,1 @@
+{"display": {"icon": {"item": "minecraft:crying_obsidian"}, "title": {"text": "Trato hecho"}, "description": {"text": "Hiciste un ritual"}, "frame": "task", "show_toast": true, "announce_to_chat": true, "hidden": false}, "criteria": {"c": {"trigger": "minecraft:impossible"}}, "parent": "umbra:root"}

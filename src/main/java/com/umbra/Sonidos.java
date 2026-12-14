@@ -23,6 +23,13 @@ public class Sonidos {
     public static final RegistryObject<SoundEvent> GRITO = crear("grito");
     public static final RegistryObject<SoundEvent> ZUMBIDO = crear("zumbido");
 
+    public static final RegistryObject<SoundEvent> GOTEO = crear("goteo");
+    public static final RegistryObject<SoundEvent> RISA = crear("risa");
+    public static final RegistryObject<SoundEvent> CADENAS = crear("cadenas");
+    public static final RegistryObject<SoundEvent> CAMPANA = crear("campana");
+    public static final RegistryObject<SoundEvent> CANCION = crear("cancion");
+    public static final RegistryObject<SoundEvent> LAMENTO = crear("lamento");
+
     private static RegistryObject<SoundEvent> crear(String nombre) {
         return REGISTRO.register(nombre,
                 () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Umbra.ID, nombre)));

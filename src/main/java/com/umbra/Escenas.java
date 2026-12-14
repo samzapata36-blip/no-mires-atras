@@ -176,24 +176,6 @@ public class Escenas {
     }
 
     public void sueno(ServerPlayer p) {
-        Logros.dar(p, "sueno");
-        String nombre = p.getGameProfile().getName();
-        String[][] suenos = {
-                {"Soñaste con una puerta", "alguien llamaba desde dentro", "La dejaste abierta."},
-                {"Soñaste que caias", "y abajo alguien te esperaba", "Casi te atrapo."},
-                {"Soñaste con tu casa", "habia una cama de mas", "Esa es la mia."},
-                {"Soñaste contigo", "pero no parpadeabas", "Cual de los dos desperto?"},
-                {"Soñaste con dientes", "en la pared de la cueva", "Tenian hambre."},
-                {"No soñaste nada", "alguien te tapaba los ojos", "Te mire toda la noche."}};
-        String[] s = suenos[p.getRandom().nextInt(suenos.length)];
-        en(p, 0.5, () -> {
-            efecto(p, MobEffects.DARKNESS, 9);
-            efecto(p, MobEffects.CONFUSION, 8);
-            titulo(p, s[0], s[1]);
-            Sonidos.tocar(p, Sonidos.ZUMBIDO, 0);
-        });
-        en(p, 5, () -> Sonidos.tocar(p, Sonidos.RESPIRACION, 1));
-        en(p, 9, () -> mente.decir(p, s[2]));
-        if (p.getRandom().nextBoolean()) en(p, 11, () -> mente.cartel(p));
+        en(p, 1.5, () -> Sueno.entrar(p));
     }
 }

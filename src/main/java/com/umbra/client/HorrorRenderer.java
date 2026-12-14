@@ -18,7 +18,7 @@ public class HorrorRenderer<T extends HorrorEntity> extends HumanoidMobRenderer<
     private final ResourceLocation textura;
 
     public HorrorRenderer(EntityRendererProvider.Context c, String nombre) {
-        super(c, new HumanoidModel<>(c.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(c, new ModeloTurbio<T>(c.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         textura = new ResourceLocation(Umbra.ID, "textures/entity/" + nombre + ".png");
         RenderType ojos = RenderType.eyes(new ResourceLocation(Umbra.ID, "textures/entity/" + nombre + "_ojos.png"));
         addLayer(new EyesLayer<T, HumanoidModel<T>>(this) {
@@ -32,7 +32,13 @@ public class HorrorRenderer<T extends HorrorEntity> extends HumanoidMobRenderer<
     @Override
     public void render(T entidad, float giro, float parcial, PoseStack pila, MultiBufferSource buffer, int luz) {
         model.crouching = entidad.getPose() == Pose.CROUCHING;
+        pila.pushPose();
+        if (entidad instanceof com.umbra.entity.Glitch && entidad.tickCount % 7 < 3) {
+            var azar = entidad.getRandom();
+            pila.translate((azar.nextFloat() - 0.5F) * 0.5F, 0, (azar.nextFloat() - 0.5F) * 0.5F);
+        }
         super.render(entidad, giro, parcial, pila, buffer, luz);
+        pila.popPose();
     }
 
     @Override

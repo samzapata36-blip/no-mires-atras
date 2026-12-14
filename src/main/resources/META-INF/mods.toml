@@ -4,8 +4,9 @@ license="MIT"
 
 [[mods]]
 modId="umbra"
-version="1.0.0"
+version="1.04"
 displayName="No Mires Atras"
+logoFile="logo.png"
 description="Mod de terror: acechadores, cuevas malditas, apariciones y pesadillas."
 
 [[dependencies.umbra]]

@@ -27,7 +27,13 @@ public class Construcciones {
             case 2 -> torre(level, c);
             case 3 -> cementerio(level, c);
             case 4 -> circulo(level, c);
-            default -> jaula(level, c);
+            case 5 -> jaula(level, c);
+            case 6 -> entradaMina(level, c);
+            case 7 -> monolito(level, c);
+            case 8 -> campamento(level, c);
+            case 9 -> cruzGigante(level, c);
+            case 10 -> santuario(level, c);
+            default -> laberinto(level, c);
         }
     }
 
@@ -62,6 +68,60 @@ public class Construcciones {
 
     private static void pon(ServerLevel level, BlockPos pos, Block b) {
         level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(b.defaultBlockState(), level, pos));
+    }
+
+    private static void entradaMina(ServerLevel level, BlockPos c) {
+        for (int z = -2; z <= 2; z += 2) {
+            for (int y = 0; y < 3; y++) {
+                pon(level, c.offset(-2, y, z), Blocks.OAK_FENCE);
+                pon(level, c.offset(2, y, z), Blocks.OAK_FENCE);
+            }
+            for (int x = -2; x <= 2; x++) pon(level, c.offset(x, 3, z), Blocks.OAK_PLANKS);
+            pon(level, c.offset(1, 2, z), Blocks.COBWEB);
+        }
+        for (int z = -3; z <= 3; z++) pon(level, c.offset(0, 0, z), Blocks.RAIL);
+        pon(level, c.offset(-1, 0, 1), Blocks.SKELETON_SKULL);
+    }
+
+    private static void monolito(ServerLevel level, BlockPos c) {
+        for (int y = 0; y < 6; y++) pon(level, c.above(y), y == 4 ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN);
+        for (int x = -2; x <= 2; x += 4) pon(level, c.offset(x, 0, 0), Blocks.SOUL_LANTERN);
+    }
+
+    private static void campamento(ServerLevel level, BlockPos c) {
+        level.setBlockAndUpdate(c, Blocks.SOUL_CAMPFIRE.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
+        for (int[] q : new int[][]{{2, 0}, {-2, 0}, {0, 2}}) pon(level, c.offset(q[0], 0, q[1]), Blocks.SPRUCE_LOG);
+        pon(level, c.offset(1, 0, -2), Blocks.BARREL);
+        pon(level, c.offset(-2, 0, -2), Blocks.SKELETON_SKULL);
+    }
+
+    private static void cruzGigante(ServerLevel level, BlockPos c) {
+        for (int y = 0; y < 6; y++) pon(level, c.above(y), Blocks.STRIPPED_DARK_OAK_LOG);
+        for (int x = -2; x <= 2; x++) pon(level, c.offset(x, 4, 0), Blocks.STRIPPED_DARK_OAK_LOG);
+    }
+
+    /** Santuario de ritual: la obsidiana llorosa del centro sirve para los rituales. */
+    private static void santuario(ServerLevel level, BlockPos c) {
+        for (int x = -3; x <= 3; x += 6) {
+            for (int z = -3; z <= 3; z += 6) {
+                for (int y = 0; y < 3; y++) pon(level, c.offset(x, y, z), Blocks.POLISHED_BLACKSTONE_BRICKS);
+                pon(level, c.offset(x, 3, z), Blocks.SOUL_LANTERN);
+            }
+        }
+        pon(level, c, Blocks.CRYING_OBSIDIAN);
+        for (int[] q : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) pon(level, c.offset(q[0], 0, q[1]), Blocks.RED_CANDLE);
+    }
+
+    private static void laberinto(ServerLevel level, BlockPos c) {
+        String[] plano = {"#######", "#.....#", "#.###.#", "..#.#.#", "#.#...#", "#.....#", "#######"};
+        for (int z = 0; z < 7; z++) {
+            for (int x = 0; x < 7; x++) {
+                if (plano[z].charAt(x) != '#') continue;
+                for (int y = 0; y < 3; y++) pon(level, c.offset(x - 3, y, z - 3), Blocks.DEEPSLATE_BRICKS);
+            }
+        }
+        pon(level, c, Blocks.SKELETON_SKULL);
     }
 
     private static void cabana(ServerLevel level, BlockPos c) {
