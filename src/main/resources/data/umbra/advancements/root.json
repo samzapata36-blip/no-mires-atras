@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:ender_eye"
+  },
+  "title": {
+   "text": "No Mires Atrás"
+  },
+  "description": {
+   "text": "Algo ha notado que estás aquí"
+  },
+  "frame": "task",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false,
+  "background": "minecraft:textures/block/deepslate.png"
+ },
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:impossible"
+  }
+ }
+}

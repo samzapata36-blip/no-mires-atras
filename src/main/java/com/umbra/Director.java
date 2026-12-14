@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -34,6 +35,7 @@ import java.util.UUID;
 /** Decide cuando y como asustar a cada jugador. */
 public class Director {
     private final Mente mente;
+    Escenas escenas;
 
     public Director(Mente mente) {
         this.mente = mente;
@@ -46,7 +48,7 @@ public class Director {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
         if (p.isSpectator()) return;
 
-        int quedan = espera.getOrDefault(p.getUUID(), 20 * 90) - 1;
+        int quedan = espera.getOrDefault(p.getUUID(), 20 * 40) - 1;
         if (quedan > 0) {
             espera.put(p.getUUID(), quedan);
             return;
@@ -54,15 +56,24 @@ public class Director {
         ServerLevel level = p.serverLevel();
         RandomSource r = p.getRandom();
         int noche = (int) (level.getDayTime() / 24000L);
-        // Cuantos mas dias pasan, mas frecuentes los sustos (minimo 45 s)
-        int base = Math.max(20 * 45, 20 * 150 - noche * 20 * 10);
-        espera.put(p.getUUID(), base + r.nextInt(20 * 60));
+        if (noche >= 4) Logros.dar(p, "superviviente");
+        // Cuantos mas dias pasan, mas frecuentes los sustos (minimo 20 s)
+        int base = Math.max(20 * 20, 20 * 60 - noche * 20 * 5);
+        espera.put(p.getUUID(), base + r.nextInt(20 * 30));
+
+        if (r.nextInt(3) == 0) Rarezas.hacer(p, 1 + r.nextInt(Rarezas.TOTAL));
+
+        // Una de cada cuatro veces, una escena completa
+        if (r.nextInt(4) == 0) {
+            escenas.escena(p, 1 + r.nextInt(Escenas.TOTAL));
+            return;
+        }
 
         // Ademas del susto, a veces te habla o deja un rastro
         int extra = r.nextInt(10);
         if (extra < 4) mente.observar(p);
         else if (extra < 6) mente.cartel(p);
-        else if (extra == 6 && noche >= 1) mente.estructura(p);
+        else if (extra < 8) mente.estructura(p);
 
         boolean cueva = !level.canSeeSky(p.blockPosition()) && p.getY() < 50
                 && level.getBrightness(LightLayer.SKY, p.blockPosition()) == 0;
@@ -77,7 +88,7 @@ public class Director {
         }
     }
 
-    private void evento(ServerPlayer p, String nombre) {
+    void evento(ServerPlayer p, String nombre) {
         ServerLevel level = p.serverLevel();
         RandomSource r = p.getRandom();
         switch (nombre) {
@@ -109,7 +120,10 @@ public class Director {
                 sonar(p, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.7F);
             }
             case "alto" -> {
-                if (aparecer(p, Umbra.ALTO.get(), 18, 28, true)) sonar(p, SoundEvents.WARDEN_NEARBY_CLOSEST, 0.6F);
+                if (aparecer(p, Umbra.ALTO.get(), 18, 28, true)) {
+                    sonar(p, SoundEvents.WARDEN_NEARBY_CLOSEST, 0.6F);
+                    Logros.dar(p, "alto");
+                }
             }
             case "mensaje" -> mensaje(p);
             case "hablar" -> mente.observar(p);
@@ -159,6 +173,27 @@ public class Director {
         return false;
     }
 
+    /** Decir ciertas cosas en el chat hace que aparezca. */
+    @SubscribeEvent
+    public void invocar(ServerChatEvent e) {
+        ServerPlayer p = e.getPlayer();
+        String t = java.text.Normalizer.normalize(e.getRawText().toLowerCase(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        String que;
+        if (t.matches(".*\\b(ven|aparece)\\b.*")) que = "alto";
+        else if (t.contains("sigueme")) que = "acechador";
+        else if (t.contains("mirame")) que = "observador";
+        else if (t.contains("pesadilla")) que = "pesadilla";
+        else if (t.contains("construye")) que = "estructura";
+        else if (t.contains("escribe")) que = "cartel";
+        else if (t.contains("escena")) que = "escena";
+        else return;
+        p.server.execute(() -> {
+            if (que.equals("escena")) escenas.escena(p, 1 + p.getRandom().nextInt(Escenas.TOTAL));
+            else evento(p, que);
+        });
+    }
+
     /** /nomires <evento>  (requiere trucos activados) */
     @SubscribeEvent
     public void comandos(RegisterCommandsEvent e) {
@@ -167,6 +202,24 @@ public class Director {
         for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto"}) {
             raiz.then(Commands.literal(n).executes(c -> {
                 evento(c.getSource().getPlayerOrException(), n);
+                return 1;
+            }));
+        }
+        raiz.then(Commands.literal("sueno").executes(c -> {
+            escenas.sueno(c.getSource().getPlayerOrException());
+            return 1;
+        }));
+        for (int i = 1; i <= Escenas.TOTAL; i++) {
+            final int n = i;
+            raiz.then(Commands.literal("escena" + n).executes(c -> {
+                escenas.escena(c.getSource().getPlayerOrException(), n);
+                return 1;
+            }));
+        }
+        for (int i = 1; i <= Rarezas.TOTAL; i++) {
+            final int n = i;
+            raiz.then(Commands.literal("rara" + n).executes(c -> {
+                Rarezas.hacer(c.getSource().getPlayerOrException(), n);
                 return 1;
             }));
         }

@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:iron_door"
+  },
+  "title": {
+   "text": "Techo bajo no basta"
+  },
+  "description": {
+   "text": "El Alto viene por ti"
+  },
+  "frame": "goal",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "umbra:root"
+}

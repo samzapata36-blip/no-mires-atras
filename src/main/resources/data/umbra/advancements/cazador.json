@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:iron_sword"
+  },
+  "title": {
+   "text": "No eres la presa"
+  },
+  "description": {
+   "text": "Mataste a una de sus criaturas"
+  },
+  "frame": "goal",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "umbra:alto"
+}

@@ -37,10 +37,16 @@ public class Umbra {
     public Umbra() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTITIES.register(bus);
+        Sonidos.REGISTRO.register(bus);
         bus.addListener(this::atributos);
         Mente mente = new Mente();
         MinecraftForge.EVENT_BUS.register(mente);
-        MinecraftForge.EVENT_BUS.register(new Director(mente));
+        MinecraftForge.EVENT_BUS.register(new Logros());
+        Director director = new Director(mente);
+        Escenas escenas = new Escenas(mente, director);
+        director.escenas = escenas;
+        MinecraftForge.EVENT_BUS.register(director);
+        MinecraftForge.EVENT_BUS.register(escenas);
     }
 
     private void atributos(EntityAttributeCreationEvent e) {

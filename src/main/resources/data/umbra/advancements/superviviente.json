@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:clock"
+  },
+  "title": {
+   "text": "Sigues respirando"
+  },
+  "description": {
+   "text": "Llegaste al quinto día"
+  },
+  "frame": "challenge",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "umbra:root"
+}

@@ -97,21 +97,66 @@ public class Mente {
         decir(p, f.get(p.getRandom().nextInt(f.size())));
     }
 
+    /** Sin tildes ni mayusculas. Gana la primera fila que coincida. */
+    private static final String[][] PALABRAS = {
+            {"idiota|estupido|estupida|imbecil|tonto|tonta|inutil", "Insultame otra vez. Te reto."},
+            {"mierda|joder|carajo", "Cuida esa boca. Aqui abajo todo se oye."},
+            {"puta|puto|hijueputa|gonorrea|malparido", "Voy a recordar eso cuando cierres los ojos."},
+            {"cabron|pendejo|gilipollas|cono|verga", "Sigue hablando asi. Me acerco con cada palabra."},
+            {"feo|fea", "Espera a verme de cerca."},
+            {"callate|calla|silencio", "El silencio es mio."},
+            {"vete|dejame|largo|basta|detente", "No."},
+            {"hola|hey|alguien", "Hola, %n. Te esperaba."},
+            {"adios|chao|bye", "No puedes irte."},
+            {"quien eres|que eres", "Soy lo que ves cuando apagas la luz."},
+            {"como te llamas|tu nombre", "Ya lo sabes. No mires atras."},
+            {"donde estas", "Mas cerca de lo que crees."},
+            {"que quieres", "Tu casa. Tu sombra. A ti."},
+            {"por que", "Porque encendiste la primera antorcha."},
+            {"ayuda|auxilio|socorro", "Nadie va a venir."},
+            {"miedo|susto|asustado", "Lo se. Lo he visto."},
+            {"me ves", "Estas en X %x, Z %z."},
+            {"amigo|amiga|amigos", "Los tuyos ya no responden."},
+            {"amor|te quiero|te amo", "Entonces quedate para siempre."},
+            {"odio", "Bien. Eso me alimenta."},
+            {"perdon|lo siento", "Demasiado tarde."},
+            {"por favor|porfa", "Suplicar no sirve."},
+            {"casa|hogar", "Tu casa tiene una puerta mas de la que crees."},
+            {"dormir|sueno|cama", "Duerme. Yo vigilo."},
+            {"noche|oscuro|oscuridad", "La noche es mia."},
+            {"dia|sol", "El sol no dura."},
+            {"luz|antorcha", "Las antorchas se caen solas."},
+            {"cueva|mina", "Alla abajo no estas solo."},
+            {"diamante|oro|hierro", "Lo que brilla llama la atencion."},
+            {"morir|muerte|muerto", "Ya te tengo una tumba."},
+            {"matar|matarte|te mato", "No se puede matar lo que no esta vivo."},
+            {"espada|arco|armadura", "Eso no te va a salvar."},
+            {"corre|huir|escapar", "Corre. Me gusta."},
+            {"juego|minecraft|mod", "Crees que esto es un juego?"},
+            {"real|verdad|mentira", "Mira detras de tu silla."},
+            {"dios", "Aqui no te escucha."},
+            {"jaja|jajaja|xd", "Riete ahora."}
+    };
+
     @SubscribeEvent
     public void chat(ServerChatEvent e) {
         ServerPlayer p = e.getPlayer();
         String t = Normalizer.normalize(e.getRawText().toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        String r;
-        if (t.matches(".*\\b(hola|hey|alguien)\\b.*")) r = "Hola, " + p.getGameProfile().getName() + ". Te esperaba.";
-        else if (t.contains("quien eres") || t.contains("que eres")) r = "Soy lo que ves cuando apagas la luz.";
-        else if (t.contains("donde estas")) r = "Mas cerca de lo que crees.";
-        else if (t.contains("que quieres")) r = "Tu casa. Tu sombra. A ti.";
-        else if (t.matches(".*\\b(vete|dejame|largo|para)\\b.*")) r = "No.";
-        else if (t.contains("ayuda")) r = "Nadie va a venir.";
-        else if (t.contains("miedo")) r = "Lo se. Lo he visto.";
-        else if (t.contains("me ves")) r = "Estas en X " + p.getBlockX() + ", Z " + p.getBlockZ() + ".";
-        else if (p.getRandom().nextInt(3) == 0) r = "\"" + e.getRawText() + "\"... eso dijiste.";
-        else return;
+        String r = null;
+        for (String[] fila : PALABRAS) {
+            if (t.matches(".*\\b(" + fila[0] + ")\\b.*")) {
+                r = fila[1].replace("%n", p.getGameProfile().getName())
+                        .replace("%x", "" + p.getBlockX()).replace("%z", "" + p.getBlockZ());
+                break;
+            }
+        }
+        if (r == null) {
+            if (p.getRandom().nextInt(3) != 0) return;
+            r = "\"" + e.getRawText() + "\"... eso dijiste.";
+        }
+        Logros.dar(p, "contacto");
+        if (t.matches(".*\\b(" + PALABRAS[0][0] + "|" + PALABRAS[1][0] + "|" + PALABRAS[2][0] + "|" + PALABRAS[3][0] + ")\\b.*"))
+            Logros.dar(p, "groseria");
         pendientes.add(new Respuesta(p, r, reloj + 30 + p.getRandom().nextInt(50)));
     }
 
@@ -152,6 +197,7 @@ public class Mente {
                 {"Aqui yace", p.getGameProfile().getName(), "", ""}, {"VETE", "DE MI", "CASA", ""},
                 {"", "llevas " + memoria(p).getInt("bloques"), "bloques rotos", ""}};
         escribir(p, pos, textos[p.getRandom().nextInt(textos.length)]);
+        Logros.dar(p, "cartel");
     }
 
     private static void escribir(ServerPlayer p, BlockPos pos, String[] lineas) {
@@ -171,8 +217,14 @@ public class Mente {
     public void estructura(ServerPlayer p) {
         BlockPos pos = hueco(p, 4);
         if (pos == null) return;
+        Logros.dar(p, "estructura");
         ServerLevel level = p.serverLevel();
-        switch (p.getRandom().nextInt(3)) {
+        int tipo = p.getRandom().nextInt(9);
+        if (tipo >= 3) {
+            Construcciones.crear(p, tipo - 3);
+            return;
+        }
+        switch (tipo) {
             case 0 -> { // cruz
                 for (int h = 0; h < 4; h++) colocar(level, pos.above(h), Blocks.DARK_OAK_FENCE);
                 colocar(level, pos.above(2).east(), Blocks.DARK_OAK_FENCE);

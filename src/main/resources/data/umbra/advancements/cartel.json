@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:oak_sign"
+  },
+  "title": {
+   "text": "Correo del más allá"
+  },
+  "description": {
+   "text": "Encontró la forma de escribirte"
+  },
+  "frame": "task",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "umbra:contacto"
+}
