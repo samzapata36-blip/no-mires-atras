@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="umbra"
+version="1.0.0"
+displayName="No Mires Atras"
+description="Mod de terror: acechadores, cuevas malditas, apariciones y pesadillas."
+
+[[dependencies.umbra]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.umbra]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

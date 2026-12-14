@@ -1,0 +1,175 @@
+package com.umbra;
+
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.umbra.entity.HorrorEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Decide cuando y como asustar a cada jugador. */
+public class Director {
+    private final Mente mente;
+
+    public Director(Mente mente) {
+        this.mente = mente;
+    }
+
+    private final Map<UUID, Integer> espera = new HashMap<>();
+
+    @SubscribeEvent
+    public void tick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        if (p.isSpectator()) return;
+
+        int quedan = espera.getOrDefault(p.getUUID(), 20 * 90) - 1;
+        if (quedan > 0) {
+            espera.put(p.getUUID(), quedan);
+            return;
+        }
+        ServerLevel level = p.serverLevel();
+        RandomSource r = p.getRandom();
+        int noche = (int) (level.getDayTime() / 24000L);
+        // Cuantos mas dias pasan, mas frecuentes los sustos (minimo 45 s)
+        int base = Math.max(20 * 45, 20 * 150 - noche * 20 * 10);
+        espera.put(p.getUUID(), base + r.nextInt(20 * 60));
+
+        // Ademas del susto, a veces te habla o deja un rastro
+        int extra = r.nextInt(10);
+        if (extra < 4) mente.observar(p);
+        else if (extra < 6) mente.cartel(p);
+        else if (extra == 6 && noche >= 1) mente.estructura(p);
+
+        boolean cueva = !level.canSeeSky(p.blockPosition()) && p.getY() < 50
+                && level.getBrightness(LightLayer.SKY, p.blockPosition()) == 0;
+
+        if (cueva) {
+            evento(p, r.nextBoolean() ? "cueva" : "susurro");
+        } else if (level.isNight()) {
+            String[] lista = {"acechador", "observador", "pesadilla", "puertas", "susurro", "alto"};
+            evento(p, lista[r.nextInt(lista.length)]);
+        } else if (noche >= 1 && r.nextInt(3) == 0) {
+            evento(p, r.nextBoolean() ? "observador" : "mensaje");
+        }
+    }
+
+    private void evento(ServerPlayer p, String nombre) {
+        ServerLevel level = p.serverLevel();
+        RandomSource r = p.getRandom();
+        switch (nombre) {
+            case "acechador" -> {
+                if (aparecer(p, Umbra.ACECHADOR.get(), 14, 22, true)) sonar(p, SoundEvents.AMBIENT_CAVE.value(), 0.6F);
+            }
+            case "observador" -> {
+                if (aparecer(p, Umbra.OBSERVADOR.get(), 24, 40, false) && r.nextBoolean()) mensaje(p);
+            }
+            case "cueva" -> {
+                if (aparecer(p, Umbra.REPTADOR.get(), 8, 16, true)) {
+                    sonar(p, SoundEvents.WARDEN_NEARBY_CLOSER, 0.8F);
+                    p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120));
+                }
+            }
+            case "pesadilla" -> {
+                int cuantos = Math.min(4, 1 + (int) (level.getDayTime() / 24000L) / 3);
+                for (int i = 0; i < cuantos; i++) aparecer(p, Umbra.PESADILLA.get(), 16, 28, false);
+                sonar(p, SoundEvents.WITHER_AMBIENT, 0.5F);
+            }
+            case "puertas" -> {
+                for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-8, -2, -8), p.blockPosition().offset(8, 3, 8))) {
+                    BlockState s = level.getBlockState(pos);
+                    if (s.is(BlockTags.WOODEN_DOORS) && s.getBlock() instanceof DoorBlock puerta) {
+                        puerta.setOpen(null, level, s, pos, !s.getValue(DoorBlock.OPEN));
+                        return;
+                    }
+                }
+                sonar(p, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.7F);
+            }
+            case "alto" -> {
+                if (aparecer(p, Umbra.ALTO.get(), 18, 28, true)) sonar(p, SoundEvents.WARDEN_NEARBY_CLOSEST, 0.6F);
+            }
+            case "mensaje" -> mensaje(p);
+            case "hablar" -> mente.observar(p);
+            case "cartel" -> mente.cartel(p);
+            case "estructura" -> mente.estructura(p);
+            default -> sonar(p, SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.5F);
+        }
+    }
+
+    private void mensaje(ServerPlayer p) {
+        String[] frases = {"Te veo.", "No estas solo.", "Mira detras de ti.", "Por que apagaste la luz?",
+                "Esta casa no es tuya.", p.getGameProfile().getName() + "..."};
+        p.sendSystemMessage(Component.literal(frases[p.getRandom().nextInt(frases.length)])
+                .withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+    }
+
+    /** Sonido que solo oye este jugador, a su espalda. */
+    private void sonar(ServerPlayer p, SoundEvent sonido, float tono) {
+        Vec3 atras = p.position().subtract(p.getViewVector(1.0F).scale(4));
+        p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sonido),
+                SoundSource.HOSTILE, atras.x, atras.y, atras.z, 1.0F, tono, p.getRandom().nextLong()));
+    }
+
+    private boolean aparecer(ServerPlayer p, EntityType<? extends HorrorEntity> tipo, int min, int max, boolean aEspaldas) {
+        ServerLevel level = p.serverLevel();
+        RandomSource r = p.getRandom();
+        double frente = Math.atan2(p.getViewVector(1.0F).z, p.getViewVector(1.0F).x);
+        for (int intento = 0; intento < 40; intento++) {
+            double ang = aEspaldas
+                    ? frente + Math.PI + (r.nextDouble() - 0.5) * 2.0
+                    : frente + (r.nextDouble() - 0.5) * 1.5;
+            double dist = min + r.nextInt(max - min + 1);
+            int x = (int) Math.floor(p.getX() + Math.cos(ang) * dist);
+            int z = (int) Math.floor(p.getZ() + Math.sin(ang) * dist);
+            for (int dy = 6; dy >= -6; dy--) {
+                BlockPos pos = new BlockPos(x, p.getBlockY() + dy, z);
+                if (!level.getBlockState(pos.below()).isSolidRender(level, pos.below())) continue;
+                HorrorEntity m = tipo.create(level);
+                if (m == null) return false;
+                m.moveTo(x + 0.5, pos.getY(), z + 0.5, r.nextFloat() * 360, 0);
+                if (level.noCollision(m) && !level.containsAnyLiquid(m.getBoundingBox())) {
+                    level.addFreshEntity(m);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** /nomires <evento>  (requiere trucos activados) */
+    @SubscribeEvent
+    public void comandos(RegisterCommandsEvent e) {
+        LiteralArgumentBuilder<CommandSourceStack> raiz = Commands.literal("nomires")
+                .requires(s -> s.hasPermission(2));
+        for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto"}) {
+            raiz.then(Commands.literal(n).executes(c -> {
+                evento(c.getSource().getPlayerOrException(), n);
+                return 1;
+            }));
+        }
+        e.getDispatcher().register(raiz);
+    }
+}
