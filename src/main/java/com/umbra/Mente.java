@@ -175,22 +175,46 @@ public class Mente {
             {"no", "Si."}
     };
 
+    /** Cuando no reconoce ninguna palabra, contesta segun lo que escribiste. */
+    private static String contestar(ServerPlayer p, String original, String t) {
+        String frase = original.length() > 40 ? original.substring(0, 40) + "..." : original;
+        String[] opciones;
+        if (original.contains("?") || t.matches("^(como|cuando|cuanto|cual|que|quien|donde|puedes|eres|tienes|vas)\\b.*")) {
+            opciones = new String[]{"Ya sabes la respuesta.", "Preguntamelo cuando sea de noche.",
+                    "No te gustaria saberlo.", "\"" + frase + "\"... preguntas demasiado.",
+                    "La respuesta esta detras de ti.", "Duerme y te lo enseno."};
+        } else if (t.matches("^(yo|estoy|soy|tengo|voy|quiero|me)\\b.*")) {
+            opciones = new String[]{"Lo se. Te estaba mirando.", "\"" + frase + "\". Lo voy a recordar.",
+                    "No por mucho tiempo.", "Cuentame mas. Me ayuda a imitarte.", "Eso decia Elias."};
+        } else {
+            opciones = new String[]{"\"" + frase + "\"... eso dijiste.", "Te escucho.", "Sigue hablando.",
+                    "Estoy aprendiendo tu forma de hablar.", "Dilo otra vez, mas bajito.",
+                    "Interesante, " + p.getGameProfile().getName() + ".", frase + "... " + frase + "..."};
+        }
+        return opciones[p.getRandom().nextInt(opciones.length)];
+    }
+
     @SubscribeEvent
     public void chat(ServerChatEvent e) {
         ServerPlayer p = e.getPlayer();
         String t = Normalizer.normalize(e.getRawText().toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        String r = null;
+        // Si parece algo serio de verdad, se deja el juego de lado
+        if (t.matches(".*(quiero morir|quiero morirme|suicid|matarme|hacerme dano|cortarme|no quiero vivir).*")) {
+            p.sendSystemMessage(Component.literal("[No Mires Atras] Salgo del juego un momento: si esto te pasa de "
+                    + "verdad, no estas solo. Cuentaselo hoy a un adulto o a alguien de confianza. Si estas en peligro, "
+                    + "llama a emergencias (123 en Colombia, 112 en Europa).").withStyle(ChatFormatting.AQUA));
+            return;
+        }
+        String r = Cerebro.pensar(p, t);
         for (String[] fila : PALABRAS) {
+            if (r != null) break;
             if (t.matches(".*\\b(" + fila[0] + ")\\b.*")) {
                 r = fila[1].replace("%n", p.getGameProfile().getName())
                         .replace("%x", "" + p.getBlockX()).replace("%z", "" + p.getBlockZ());
                 break;
             }
         }
-        if (r == null) {
-            if (p.getRandom().nextInt(3) != 0) return;
-            r = "\"" + e.getRawText() + "\"... eso dijiste.";
-        }
+        if (r == null) r = contestar(p, e.getRawText(), t);
         Logros.dar(p, "contacto");
         if (t.matches(".*\\b(" + PALABRAS[0][0] + "|" + PALABRAS[1][0] + "|" + PALABRAS[2][0] + "|" + PALABRAS[3][0] + ")\\b.*"))
             Logros.dar(p, "groseria");

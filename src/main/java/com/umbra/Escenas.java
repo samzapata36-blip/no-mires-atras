@@ -24,7 +24,7 @@ import java.util.List;
 
 /** Diez escenas con guion y los suenos perturbadores. */
 public class Escenas {
-    public static final int TOTAL = 10;
+    public static final int TOTAL = 20;
 
     private record Paso(ServerPlayer jugador, int cuando, Runnable accion) {}
 
@@ -138,6 +138,58 @@ public class Escenas {
                 en(p, 14, () -> p.sendSystemMessage(Component.literal("??? ha abandonado la partida")
                         .withStyle(ChatFormatting.YELLOW)));
                 en(p, 20, () -> mente.decir(p, "mentira."));
+            }
+            case 10 -> { // radio vieja
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.RADIO, 3));
+                en(p, 6, () -> mente.decir(p, "...se escucha... esta noche..."));
+                en(p, 12, () -> mente.decir(p, "Apaga la radio. Ya me oyes."));
+            }
+            case 11 -> { // timbre
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.TIMBRE, 4));
+                en(p, 5, () -> Sonidos.tocar(p, Sonidos.GOLPES, 3));
+                en(p, 9, () -> mente.cartel(p));
+            }
+            case 12 -> { // sirena lejana y mundo gris
+                en(p, 0, () -> { Sonidos.tocar(p, Sonidos.SIRENA, 10); Red.efecto(p, Red.GRIS, 20 * 25); });
+                en(p, 8, () -> titulo(p, "SE ACERCA", ""));
+                en(p, 14, () -> director.evento(p, "acechador"));
+            }
+            case 13 -> { // algo se arrastra
+                for (int i = 0; i < 4; i++) en(p, i * 2.5, () -> Sonidos.tocar(p, Sonidos.ARRASTRE, 6));
+                en(p, 11, () -> director.evento(p, "minero"));
+            }
+            case 14 -> { // rugido bajo tierra
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.RUGIDO, 0));
+                en(p, 0, () -> efecto(p, MobEffects.CONFUSION, 6));
+                en(p, 4, () -> Red.efecto(p, Red.GLITCH, 30));
+                en(p, 8, () -> mente.decir(p, "Eso fue debajo de ti."));
+            }
+            case 15 -> { // cancion de cuna
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.NINOS, 0));
+                en(p, 10, () -> director.evento(p, "observador"));
+                en(p, 20, () -> mente.decir(p, "Duerme, " + nombre + "."));
+            }
+            case 16 -> { // todo se vuelve gris y se aleja la luz
+                en(p, 0, () -> { Red.efecto(p, Red.GRIS, 20 * 40); efecto(p, MobEffects.DARKNESS, 15); });
+                for (int i = 0; i < 3; i++) en(p, 3 + i * 4, () -> Sonidos.tocar(p, Sonidos.LATIDO, 0));
+                en(p, 14, () -> director.evento(p, "glitch"));
+            }
+            case 17 -> { // vals
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.VALS, 0));
+                en(p, 8, () -> director.evento(p, "observador"));
+                en(p, 8, () -> director.evento(p, "observador"));
+                en(p, 25, () -> mente.decir(p, "Bailas muy mal."));
+            }
+            case 18 -> { // cuenta de tus pasos
+                en(p, 0, () -> mente.decir(p, "Uno."));
+                en(p, 3, () -> mente.decir(p, "Dos."));
+                en(p, 6, () -> mente.decir(p, "Tres."));
+                en(p, 9, () -> { titulo(p, "CUATRO", ""); Sonidos.tocar(p, Sonidos.GRITO, 2); director.evento(p, "acechador"); });
+            }
+            case 19 -> { // mensaje al reves
+                en(p, 0, () -> mente.decir(p, new StringBuilder("no mires atras").reverse().toString()));
+                en(p, 4, () -> Sonidos.tocar(p, Sonidos.SUSURRO, 1));
+                en(p, 8, () -> mente.decir(p, new StringBuilder(nombre).reverse() + "..."));
             }
             default -> { // la caceria
                 en(p, 0, () -> titulo(p, "CORRE", "ya viene"));

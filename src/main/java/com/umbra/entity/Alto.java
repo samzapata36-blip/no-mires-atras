@@ -85,6 +85,23 @@ public class Alto extends HorrorEntity {
         super.aiStep();
         if (level().isClientSide || isRemoved()) return;
         LivingEntity objetivo = getTarget();
+
+        // Tambien caza en creativo: el juego no lo deja como objetivo, asi que va a mano
+        if (objetivo == null) {
+            var cerca = level().getNearestPlayer(this, 48);
+            if (cerca instanceof net.minecraft.server.level.ServerPlayer c && c.isCreative() && c.isAlive()) {
+                objetivo = c;
+                if (distanceTo(c) < 2.5F) {
+                    com.umbra.Red.efecto(c, com.umbra.Red.GLITCH, 40);
+                    com.umbra.Sonidos.tocar(c, com.umbra.Sonidos.GRITO, 1);
+                    swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    c.hurt(damageSources().genericKill(), Float.MAX_VALUE);
+                    desvanecer();
+                    return;
+                }
+                getMoveControl().setWantedPosition(c.getX(), c.getY(), c.getZ(), 1.0D);
+            }
+        }
         Vec3 dir = getDeltaMovement().multiply(1, 0, 1);
         if (objetivo != null) dir = objetivo.position().subtract(position()).multiply(1, 0, 1);
         dir = dir.lengthSqr() > 1.0E-4 ? dir.normalize() : Vec3.ZERO;

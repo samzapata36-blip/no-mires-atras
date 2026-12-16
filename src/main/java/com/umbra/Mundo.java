@@ -72,7 +72,8 @@ public class Mundo {
         long ahora = p.serverLevel().getGameTime();
         if (ahora > m.getLong("musica") && p.getRandom().nextInt(12) == 0) {
             m.putLong("musica", ahora + 20 * 240);
-            Sonidos.tocar(p, p.getRandom().nextBoolean() ? Sonidos.CANCION : Sonidos.LAMENTO, 0);
+            var temas = java.util.List.of(Sonidos.CANCION, Sonidos.LAMENTO, Sonidos.NINOS, Sonidos.VALS, Sonidos.FINAL);
+            Sonidos.tocar(p, temas.get(p.getRandom().nextInt(temas.size())), 0);
         }
 
         // cuevas
@@ -129,6 +130,49 @@ public class Mundo {
 
     @SubscribeEvent
     public void comandos(RegisterCommandsEvent e) {
+        // 5 funciones para todos: /cordura /diario /silbato /sellar /estadisticas
+        e.getDispatcher().register(Commands.literal("cordura").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            p.sendSystemMessage(Component.literal("Cordura: " + memoria(p).getInt("cordura") + "%"));
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("estadisticas").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            CompoundTag v = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound("umbra");
+            p.sendSystemMessage(Component.literal("Bloques rotos: " + v.getInt("bloques") + " | Minerales: "
+                    + v.getInt("minerales") + " | Antorchas: " + v.getInt("antorchas") + " | Muertes: " + v.getInt("muertes")
+                    + " | Cordura: " + memoria(p).getInt("cordura") + "%"));
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("silbato").executes(c -> { // llama a lo que sea que te sigue
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            long ahora = p.serverLevel().getGameTime();
+            if (ahora < memoria(p).getLong("silbato")) {
+                p.sendSystemMessage(Component.literal("Todavia no puedes volver a silbar."));
+                return 0;
+            }
+            memoria(p).putLong("silbato", ahora + 20 * 120);
+            Sonidos.tocar(p, Sonidos.TIMBRE, 0);
+            director.evento(p, "acechador");
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("sellar").executes(c -> { // 2 minutos de paz a cambio de cordura
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            CompoundTag m = memoria(p);
+            if (m.getInt("cordura") < 30) {
+                p.sendSystemMessage(Component.literal("Estas demasiado mal para sellar nada."));
+                return 0;
+            }
+            m.putInt("cordura", m.getInt("cordura") - 25);
+            m.putLong("paz", p.serverLevel().getGameTime() + 20 * 120);
+            Sonidos.tocar(p, Sonidos.CAMPANA, 0);
+            p.sendSystemMessage(Component.literal("Silencio durante dos minutos. Te costo 25% de cordura."));
+            return 1;
+        }));
+        e.getDispatcher().register(Commands.literal("diario").executes(c -> {
+            Rarezas.hacer(c.getSource().getPlayerOrException(), 16);
+            return 1;
+        }));
         e.getDispatcher().register(Commands.literal("nomires").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("minero").executes(c -> {
                     director.evento(c.getSource().getPlayerOrException(), "minero");

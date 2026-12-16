@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Quince cosas raras que pasan de repente. */
 public class Rarezas {
-    public static final int TOTAL = 15;
+    public static final int TOTAL = 25;
 
     public static void hacer(ServerPlayer p, int n) {
         ServerLevel level = p.serverLevel();
@@ -81,12 +81,56 @@ public class Rarezas {
                 sonido(p, SoundEvents.GENERIC_EXPLODE, 0.5F);
                 p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100));
             }
+            case 16 -> diario(p);
+            case 17 -> sonido(p, SoundEvents.WOODEN_DOOR_OPEN, 0.6F); // una puerta que no es
+            case 18 -> sonido(p, SoundEvents.GLASS_BREAK, 0.7F);
+            case 19 -> sonido(p, SoundEvents.CHEST_OPEN, 0.5F);
+            case 20 -> p.sendSystemMessage(Component.literal("??? se ha unido a la partida")
+                    .withStyle(ChatFormatting.YELLOW));
+            case 21 -> { // hambre repentina
+                p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 100));
+                susurro(p, "Comparte.");
+            }
+            case 22 -> { // pies pesados
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+                susurro(p, "Quedate un poco mas.");
+            }
+            case 23 -> { // flores marchitas
+                for (int i = 0; i < 5; i++) poner(p, Blocks.DEAD_BUSH);
+            }
+            case 24 -> Sonidos.tocar(p, Sonidos.CAMPANA, 8);
+            case 25 -> {
+                Sonidos.tocar(p, Sonidos.RISA, 2);
+                p.displayClientMessage(Component.literal("no mires atras").withStyle(ChatFormatting.DARK_RED), true);
+            }
             default -> { // flotas un instante
                 p.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 15));
                 p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80));
                 susurro(p, "Ven arriba.");
             }
         }
+    }
+
+    private static final String[] PAGINAS = {
+            "Dia 1\n\nAlguien movio mis antorchas. Vivo solo.",
+            "Dia 3\n\nTres golpes en la puerta. No habia huellas.",
+            "Dia 5\n\nLo vi. Es muy alto y se agacha para entrar.",
+            "Dia 6\n\nLa obsidiana que llora lo calma. Le di un hueso.",
+            "Dia 8\n\nYa habla como yo. Si lees esto, no le contestes."};
+
+    /** El diario de Elias aparece en tu inventario. */
+    private static void diario(ServerPlayer p) {
+        ItemStack libro = new ItemStack(Items.WRITTEN_BOOK);
+        var tag = libro.getOrCreateTag();
+        tag.putString("title", "Diario de Elias");
+        tag.putString("author", "Elias");
+        var paginas = new net.minecraft.nbt.ListTag();
+        for (String texto : PAGINAS) {
+            paginas.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(texto))));
+        }
+        tag.put("pages", paginas);
+        p.getInventory().add(libro);
+        susurro(p, "Se le cayo esto.");
     }
 
     private static void susurro(ServerPlayer p, String texto) {
