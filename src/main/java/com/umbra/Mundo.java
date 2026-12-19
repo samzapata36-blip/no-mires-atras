@@ -39,6 +39,11 @@ public class Mundo {
         return m;
     }
 
+    public static void restarCordura(ServerPlayer p, int n) {
+        CompoundTag m = memoria(p);
+        m.putInt("cordura", Math.max(0, Math.min(100, m.getInt("cordura") - n)));
+    }
+
     public static boolean enPaz(ServerPlayer p) {
         return memoria(p).getLong("paz") > p.serverLevel().getGameTime();
     }
@@ -71,8 +76,8 @@ public class Mundo {
         // musica cada tanto
         long ahora = p.serverLevel().getGameTime();
         if (ahora > m.getLong("musica") && p.getRandom().nextInt(12) == 0) {
-            m.putLong("musica", ahora + 20 * 240);
-            var temas = java.util.List.of(Sonidos.CANCION, Sonidos.LAMENTO, Sonidos.NINOS, Sonidos.VALS, Sonidos.FINAL);
+            m.putLong("musica", ahora + 20 * 300);
+            var temas = java.util.List.of(Sonidos.NOCHE1, Sonidos.LAMENTO, Sonidos.CANCION, Sonidos.NINOS, Sonidos.VALS, Sonidos.FINAL);
             Sonidos.tocar(p, temas.get(p.getRandom().nextInt(temas.size())), 0);
         }
 

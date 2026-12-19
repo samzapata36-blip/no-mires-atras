@@ -16,6 +16,11 @@ public class Observador extends HorrorEntity {
     }
 
     @Override
+    protected boolean mataEnCreativo() {
+        return false;
+    }
+
+    @Override
     protected void registerGoals() {
         // No se mueve ni ataca
     }
@@ -34,6 +39,12 @@ public class Observador extends HorrorEntity {
         yBodyRot = giro;
         yHeadRot = giro;
         if (loMira(p)) mirado++;
+        if (mirado > 40 && p instanceof net.minecraft.server.level.ServerPlayer sp && random.nextInt(2) == 0) {
+            com.umbra.Red.efecto(sp, com.umbra.Red.SUSTO, 24);
+            com.umbra.Sonidos.tocar(sp, com.umbra.Sonidos.GRITO, 0);
+            desvanecer();
+            return;
+        }
         if (distanceTo(p) < (cercano ? 2 : 12) || mirado > 40) desvanecer();
     }
 }

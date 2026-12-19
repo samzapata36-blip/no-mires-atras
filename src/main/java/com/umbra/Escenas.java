@@ -24,13 +24,14 @@ import java.util.List;
 
 /** Diez escenas con guion y los suenos perturbadores. */
 public class Escenas {
-    public static final int TOTAL = 20;
+    public static final int TOTAL = 25;
 
     private record Paso(ServerPlayer jugador, int cuando, Runnable accion) {}
 
     private final List<Paso> pasos = new ArrayList<>();
     private final Mente mente;
     private final Director director;
+    Escalada escalada;
     private int reloj = 0;
 
     public Escenas(Mente mente, Director director) {
@@ -91,6 +92,7 @@ public class Escenas {
                 en(p, 1, () -> Sonidos.tocar(p, Sonidos.LATIDO, 0));
                 en(p, 5, () -> director.evento(p, "observador"));
                 en(p, 8, () -> Sonidos.tocar(p, Sonidos.SUSURRO, 2));
+                en(p, 3, () -> Sonidos.tocar(p, Sonidos.NOCHE1, 0));
             }
             case 4 -> { // las antorchas caen una a una
                 en(p, 0, () -> Sonidos.tocar(p, Sonidos.ZUMBIDO, 0));
@@ -190,6 +192,30 @@ public class Escenas {
                 en(p, 0, () -> mente.decir(p, new StringBuilder("no mires atras").reverse().toString()));
                 en(p, 4, () -> Sonidos.tocar(p, Sonidos.SUSURRO, 1));
                 en(p, 8, () -> mente.decir(p, new StringBuilder(nombre).reverse() + "..."));
+            }
+            case 21 -> { // aldeanos heridos
+                en(p, 0, () -> escalada.accion(p, "aldea", true));
+                en(p, 8, () -> mente.cartel(p));
+            }
+            case 22 -> { // alguien herido llama a la puerta
+                en(p, 0, () -> escalada.accion(p, "puerta", true));
+                en(p, 6, () -> director.evento(p, "herido"));
+                en(p, 10, () -> mente.decir(p, "Dejame entrar."));
+            }
+            case 23 -> { // la dama
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.RADIO, 3));
+                en(p, 5, () -> director.evento(p, "dama"));
+                en(p, 12, () -> mente.decir(p, "No la mires a los ojos."));
+            }
+            case 24 -> { // cristal roto
+                en(p, 0, () -> escalada.accion(p, "ventana", true));
+                en(p, 5, () -> director.evento(p, "herido"));
+                en(p, 9, () -> Sonidos.tocar(p, Sonidos.ARRASTRE, 3));
+            }
+            case 25 -> { // cosas que desaparecen
+                en(p, 0, () -> Sonidos.tocar(p, Sonidos.ZUMBIDO, 0));
+                en(p, 3, () -> escalada.accion(p, "robar", false));
+                en(p, 8, () -> mente.decir(p, "Ahora tengo algo tuyo."));
             }
             default -> { // la caceria
                 en(p, 0, () -> titulo(p, "CORRE", "ya viene"));

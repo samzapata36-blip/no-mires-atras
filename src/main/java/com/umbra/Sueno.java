@@ -60,6 +60,7 @@ public class Sueno {
         m.putDouble("y", p.getY());
         m.putDouble("z", p.getZ());
         m.putInt("t", 20 * 120);
+        m.putInt("vueltas", 0);
         int capitulo = m.getInt("capitulo") % HISTORIA.length;
         m.putInt("capitulo", capitulo + 1);
 
@@ -69,8 +70,10 @@ public class Sueno {
         p.teleportTo(destino, x + 0.5, 2, 1.5, 0, 0);
         Red.efecto(p, Red.GRIS, 20 * 130);
         Red.efecto(p, Red.GLITCH, 30);
+        m.putInt("mus", 0);
         Sonidos.tocar(p, Sonidos.ZUMBIDO, 0);
-        p.sendSystemMessage(Component.literal("Capitulo " + (capitulo + 1) + ". Camina hasta el final."));
+        p.sendSystemMessage(Component.literal("Capitulo " + (capitulo + 1) + ". El pasillo no termina. Lee los carteles y busca la salida. "
+                + "Si no puedes mas, escribe /despertar (despues de 30 segundos)."));
     }
 
     private static void construir(ServerLevel level, int x, String[] carteles) {
@@ -118,6 +121,8 @@ public class Sueno {
             y = s.getY();
             z = s.getZ() + 0.5;
         }
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(
+                new ResourceLocation(Umbra.ID, "bosque"), net.minecraft.sounds.SoundSource.HOSTILE));
         p.teleportTo(destino, x, y, z, p.getYRot() + 180, 0);
         Red.efecto(p, Red.GLITCH, 30);
         Red.efecto(p, Red.GRIS, 1);
@@ -129,10 +134,69 @@ public class Sueno {
     public void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || !soñando(p)) return;
         CompoundTag m = memoria(p);
-        int t = m.getInt("t") - 1;
+        int t = Math.max(0, m.getInt("t") - 1);
         m.putInt("t", t);
         if (p.tickCount % 100 == 0) Sonidos.tocar(p, Sonidos.SUSURRO, 3);
-        if (p.getZ() > LARGO - 4 || p.getY() < 0 || t <= 0) salir(p);
+        int mus = m.getInt("mus");
+        m.putInt("mus", mus + 1);
+        if (mus % (20 * 78) == 20) Sonidos.tocar(p, Sonidos.BOSQUE, 0);
+        int x0 = origen(p);
+        int vueltas = m.getInt("vueltas");
+        // La salida oculta: aparece tras 3 vueltas, en la pared derecha, hacia la mitad del pasillo
+        if (vueltas >= 3 && p.getX() > x0 + 3.5 && p.getZ() > 27 && p.getZ() < 33) {
+            salir(p);
+            return;
+        }
+        if (p.getY() < 0) {
+            salir(p);
+            return;
+        }
+        // Bucle infinito: al llegar al final vuelves al principio
+        if (p.getZ() > LARGO - 4) {
+            vueltas++;
+            m.putInt("vueltas", vueltas);
+            p.teleportTo(p.serverLevel(), x0 + 0.5, 2, 1.5, p.getYRot(), p.getXRot());
+            Red.efecto(p, Red.GLITCH, 20);
+            Sonidos.tocar(p, Sonidos.LATIDO, 0);
+            if (vueltas == 3) {
+                abrirSalida(p.serverLevel(), x0);
+                p.sendSystemMessage(Component.literal("Algo cambio en el pasillo. Hay una luz en la pared derecha."));
+            } else if (vueltas < 3) {
+                p.sendSystemMessage(Component.literal("Otra vez el mismo pasillo."));
+            }
+        }
+    }
+
+    private static int origen(ServerPlayer p) {
+        return Math.floorMod(p.getUUID().hashCode(), 1000) * 32;
+    }
+
+    private static void abrirSalida(ServerLevel level, int x0) {
+        for (int y = 2; y <= 3; y++) {
+            pon(level, x0 + 3, y, 30, Blocks.AIR);
+            pon(level, x0 + 4, y, 30, Blocks.AIR);
+            pon(level, x0 + 5, y, 30, Blocks.SEA_LANTERN);
+        }
+        pon(level, x0 + 4, 1, 30, Blocks.DEEPSLATE_TILES);
+        pon(level, x0 + 4, 4, 30, Blocks.SEA_LANTERN);
+    }
+
+    /** Salida de emergencia: siempre funciona despues de 30 segundos. */
+    @SubscribeEvent
+    public void comandos(net.minecraftforge.event.RegisterCommandsEvent e) {
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("despertar").executes(c -> {
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            if (!soñando(p)) {
+                p.sendSystemMessage(Component.literal("No estas sonando."));
+                return 0;
+            }
+            if (memoria(p).getInt("t") > 20 * 90) {
+                p.sendSystemMessage(Component.literal("Aun no puedes despertar. Espera unos segundos."));
+                return 0;
+            }
+            salir(p);
+            return 1;
+        }));
     }
 
     @SubscribeEvent

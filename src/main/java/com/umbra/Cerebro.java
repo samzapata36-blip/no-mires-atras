@@ -67,6 +67,9 @@ public class Cerebro {
             return "Te perdono, " + nombre + ". Pero no lo olvido.";
         }
 
+        if (busca(limpio, "mi casa|mi base|mi construccion|lo que construyo") != null
+                && busca(limpio, "opinas|piensas|parece|como (?:esta|es|va)|ves|gusta") != null) return Casa.resumen(p);
+
         // ----- conversacion -----
         if (busca(limpio, "como estas|que tal") != null) return "Mejor que tu. Yo no necesito dormir.";
         if (busca(limpio, "eres real|existes") != null) return "Tan real como el ruido que acabas de oir.";

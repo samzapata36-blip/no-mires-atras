@@ -28,11 +28,53 @@ public abstract class HorrorEntity extends Monster {
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, false));
     }
 
+    /** Los que no se mueven (El Observador) lo desactivan. */
+    protected boolean mataEnCreativo() {
+        return true;
+    }
+
+    private boolean volando = false;
+
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide && tickCount > vidaMaxima()) {
+        if (level().isClientSide) return;
+        if (tickCount > vidaMaxima()) {
             desvanecer();
+            return;
+        }
+        if (!mataEnCreativo() || isRemoved()) return;
+
+        // En creativo vuelan hacia ti y te matan
+        net.minecraft.server.level.ServerPlayer objetivo = null;
+        double mejor = 40.0 * 40.0;
+        for (Player q : level().players()) {
+            if (q instanceof net.minecraft.server.level.ServerPlayer sp && sp.isCreative() && sp.isAlive()
+                    && distanceToSqr(sp) < mejor) {
+                objetivo = sp;
+                mejor = distanceToSqr(sp);
+            }
+        }
+        if (objetivo != null) {
+            volando = true;
+            setNoGravity(true);
+            Vec3 hacia = objetivo.position().add(0, objetivo.getBbHeight() * 0.5, 0)
+                    .subtract(position().add(0, getBbHeight() * 0.5, 0));
+            if (hacia.length() < 1.8) {
+                com.umbra.Red.efecto(objetivo, com.umbra.Red.GLITCH, 40);
+                com.umbra.Sonidos.tocar(objetivo, com.umbra.Sonidos.GRITO, 1);
+                objetivo.hurt(damageSources().genericKill(), Float.MAX_VALUE);
+                desvanecer();
+                return;
+            }
+            setDeltaMovement(hacia.normalize().scale(0.35));
+            float giro = (float) Math.toDegrees(Math.atan2(hacia.z, hacia.x)) - 90.0F;
+            setYRot(giro);
+            yBodyRot = giro;
+            yHeadRot = giro;
+        } else if (volando) {
+            volando = false;
+            setNoGravity(false);
         }
     }
 

@@ -85,7 +85,7 @@ public class Director {
         if (cueva) {
             evento(p, r.nextBoolean() ? "cueva" : "susurro");
         } else if (level.isNight()) {
-            String[] lista = {"acechador", "observador", "pesadilla", "puertas", "susurro", "alto", "glitch", "gris", "pantalla"};
+            String[] lista = {"acechador", "observador", "pesadilla", "puertas", "susurro", "alto", "glitch", "gris", "pantalla", "herido", "dama"};
             evento(p, lista[r.nextInt(lista.length)]);
         } else if (noche >= 1 && r.nextInt(3) == 0) {
             evento(p, r.nextBoolean() ? "observador" : "mensaje");
@@ -141,6 +141,12 @@ public class Director {
             case "minero" -> {
                 if (aparecer(p, Umbra.MINERO.get(), 10, 20, true)) Sonidos.tocar(p, Sonidos.CADENAS, 6);
             }
+            case "herido" -> {
+                if (aparecer(p, Umbra.HERIDO.get(), 8, 16, false)) sonar(p, SoundEvents.VILLAGER_NO, 0.5F);
+            }
+            case "dama" -> {
+                if (aparecer(p, Umbra.DAMA.get(), 12, 20, false)) Sonidos.tocar(p, Sonidos.RECUERDO, 0);
+            }
             case "mensaje" -> mensaje(p);
             case "hablar" -> mente.observar(p);
             case "cartel" -> mente.cartel(p);
@@ -151,7 +157,9 @@ public class Director {
 
     private void mensaje(ServerPlayer p) {
         String[] frases = {"Te veo.", "No estas solo.", "Mira detras de ti.", "Por que apagaste la luz?",
-                "Esta casa no es tuya.", p.getGameProfile().getName() + "..."};
+                "Esta casa no es tuya.", p.getGameProfile().getName() + "...",
+                "Ya casi.", "Hoy me acerco mas.", "Cuenta hasta tres.", "Tu sombra llega tarde.",
+                "Dejaste una luz encendida.", "Los aldeanos tampoco abrieron."};
         p.sendSystemMessage(Component.literal(frases[p.getRandom().nextInt(frases.length)])
                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
     }
@@ -163,7 +171,7 @@ public class Director {
                 SoundSource.HOSTILE, atras.x, atras.y, atras.z, 1.0F, tono, p.getRandom().nextLong()));
     }
 
-    private boolean aparecer(ServerPlayer p, EntityType<? extends HorrorEntity> tipo, int min, int max, boolean aEspaldas) {
+    boolean aparecer(ServerPlayer p, EntityType<? extends HorrorEntity> tipo, int min, int max, boolean aEspaldas) {
         ServerLevel level = p.serverLevel();
         RandomSource r = p.getRandom();
         double frente = Math.atan2(p.getViewVector(1.0F).z, p.getViewVector(1.0F).x);
@@ -215,7 +223,7 @@ public class Director {
     public void comandos(RegisterCommandsEvent e) {
         LiteralArgumentBuilder<CommandSourceStack> raiz = Commands.literal("nomires")
                 .requires(s -> s.hasPermission(2));
-        for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto", "glitch", "gris", "pantalla"}) {
+        for (String n : new String[]{"acechador", "observador", "cueva", "pesadilla", "puertas", "mensaje", "susurro", "hablar", "cartel", "estructura", "alto", "glitch", "gris", "pantalla", "herido", "dama"}) {
             raiz.then(Commands.literal(n).executes(c -> {
                 evento(c.getSource().getPlayerOrException(), n);
                 return 1;

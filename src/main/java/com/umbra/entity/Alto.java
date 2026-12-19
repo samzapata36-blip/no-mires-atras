@@ -23,6 +23,8 @@ public class Alto extends HorrorEntity {
 
     public Alto(EntityType<? extends Monster> tipo, Level level) {
         super(tipo, level);
+        net.minecraft.world.entity.ai.attributes.AttributeInstance rango = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        if (rango != null) rango.setBaseValue(128.0D);
     }
 
     /** Como una arana: trepa si choca con una pared mientras persigue. */
@@ -80,10 +82,32 @@ public class Alto extends HorrorEntity {
         return super.doHurtTarget(victima);
     }
 
+    /** Al desaparecer, corta su musica de persecucion. */
+    @Override
+    public void desvanecer() {
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            for (net.minecraft.server.level.ServerPlayer sp : sl.players()) {
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(
+                        new net.minecraft.resources.ResourceLocation(com.umbra.Umbra.ID, "persecucion"),
+                        net.minecraft.sounds.SoundSource.HOSTILE));
+            }
+        }
+        super.desvanecer();
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || isRemoved()) return;
+        // Siempre sabe donde estas
+        if (tickCount % 40 == 0) {
+            var cerca = level().getNearestPlayer(this, 160);
+            if (cerca instanceof net.minecraft.server.level.ServerPlayer sp && !sp.isSpectator() && sp.isAlive()
+                    && !com.umbra.Sueno.soñando(sp)) {
+                if (!sp.isCreative()) setTarget(sp);
+                getNavigation().moveTo(sp, 1.0D);
+            }
+        }
         LivingEntity objetivo = getTarget();
 
         // Tambien caza en creativo: el juego no lo deja como objetivo, asi que va a mano
@@ -118,6 +142,9 @@ public class Alto extends HorrorEntity {
 
         // Persecucion: latidos, mundo gris y bordes rojos
         if (objetivo instanceof net.minecraft.server.level.ServerPlayer p && tickCount % 20 == 1) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("El Alto esta a " + (int) distanceTo(p) + " bloques")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
+            if (tickCount % (20 * 54) == 1) com.umbra.Sonidos.tocar(p, com.umbra.Sonidos.PERSECUCION, 0);
             com.umbra.Red.efecto(p, com.umbra.Red.PERSECUCION, 30);
             com.umbra.Red.efecto(p, com.umbra.Red.GRIS, 30);
             com.umbra.Sonidos.tocar(p, com.umbra.Sonidos.LATIDO, 0);

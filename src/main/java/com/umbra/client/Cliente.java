@@ -16,6 +16,8 @@ public class Cliente {
         e.registerEntityRenderer(Umbra.PESADILLA.get(), c -> new HorrorRenderer<>(c, "pesadilla"));
         e.registerEntityRenderer(Umbra.GLITCH.get(), c -> new HorrorRenderer<>(c, "glitch"));
         e.registerEntityRenderer(Umbra.MINERO.get(), c -> new HorrorRenderer<>(c, "minero"));
+        e.registerEntityRenderer(Umbra.HERIDO.get(), c -> new HorrorRenderer<>(c, "herido"));
+        e.registerEntityRenderer(Umbra.DAMA.get(), c -> new HorrorRenderer<>(c, "dama"));
         e.registerEntityRenderer(Umbra.ALTO.get(), c -> new HorrorRenderer<>(c, "alto"));
     }
 }

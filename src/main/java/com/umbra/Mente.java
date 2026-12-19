@@ -172,7 +172,50 @@ public class Mente {
             {"manana", "Puede que no llegue."},
             {"gracias", "No me des las gracias."},
             {"si", "Sabia que dirias eso."},
-            {"no", "Si."}
+            {"no", "Si."},
+            {"hamburguesa|pizza|tacos|pollo", "Ni la comida te salvara."},
+            {"escuela|colegio|clase", "Ahi tambien te vigilaba."},
+            {"telefono|celular|movil", "Aqui no tienes senal."},
+            {"internet|wifi", "No hay conexion. Solo yo."},
+            {"youtube|video|stream|directo", "Salgo en tu grabacion? Mira bien el fondo."},
+            {"grabando|grabar", "Mira detras de tu camara."},
+            {"cumpleanos|fiesta", "Ire a tu fiesta. Sin invitacion."},
+            {"navidad|regalo", "Mi regalo esta debajo de tu cama."},
+            {"viento|tormenta|trueno|rayo", "La tormenta tapa mis pasos."},
+            {"estrella|luna", "La luna lo ve todo."},
+            {"creeper|zombi|zombie|esqueleto|arana|enderman", "Son aficionados."},
+            {"wither|dragon|ender", "Yo no tengo barra de vida."},
+            {"steve", "Steve ya no esta."},
+            {"alex", "Alex tampoco."},
+            {"notch|mojang", "No los conozco... todavia."},
+            {"lag|laggeo", "No es lag. Soy yo."},
+            {"bug|error|crash", "No es un error. Soy yo."},
+            {"admin|truco|comando|comandos", "Los comandos no me detienen."},
+            {"cheat|trampa", "Hacer trampa no cambia el final."},
+            {"guardar|cerrar|apagar|salir", "Cerrar el juego no me cierra a mi."},
+            {"canta|cantar", "Ya cantas conmigo."},
+            {"baila|bailar", "Bailas mejor de noche."},
+            {"corazon|corazones", "Cuento tus latidos."},
+            {"mano|manos|dedos", "Cuentas los dedos? Yo tambien."},
+            {"boca|dientes", "Los mios son muchos."},
+            {"mapa|brujula", "Todos los caminos vuelven a mi."},
+            {"tesoro|cofre", "Los cofres no guardan lo que importa."},
+            {"grito|gritar|grita", "Grita. Aqui nadie oye."},
+            {"triste|llorar|lloro", "Las cosas tristes se cuentan mejor de noche."},
+            {"aburrido|aburrida", "Yo puedo arreglar eso."},
+            {"cansado|cansada|sueno", "Duerme. Yo te cuido."},
+            {"rapido|veloz", "Soy mas rapido."},
+            {"lento|despacio", "Tu eres el lento."},
+            {"arriba", "Arriba tambien llego."},
+            {"abajo", "Abajo estoy yo."},
+            {"atras|detras", "Si, ahi."},
+            {"nunca", "Nunca es mucho tiempo. Para ti, poco."},
+            {"siempre", "Siempre. Esa es la palabra."},
+            {"bonito|bonita|lindo|linda", "Gracias. Tu tambien estas bien... para mi."},
+            {"gracioso|chiste", "Mi chiste es lo que viene despues."},
+            {"ojala", "Los deseos se pagan."},
+            {"mentiroso|mientes", "Yo nunca miento. Tu si."},
+            {"trato|pacto", "Aceptado."}
     };
 
     /** Cuando no reconoce ninguna palabra, contesta segun lo que escribiste. */
@@ -256,12 +299,18 @@ public class Mente {
         if (pos == null) return;
         String[][] textos = {{"", "NO MIRES", "ATRAS", ""}, {"", "TE VI", "DORMIR", ""},
                 {"Aqui yace", p.getGameProfile().getName(), "", ""}, {"VETE", "DE MI", "CASA", ""},
-                {"", "llevas " + memoria(p).getInt("bloques"), "bloques rotos", ""}};
+                {"", "llevas " + memoria(p).getInt("bloques"), "bloques rotos", ""},
+                {"", "ESTUVE EN", "TU CAMA", ""}, {"NO ABRAS", "LA PUERTA", "", ""}, {"ELLOS YA", "ESTAN", "DENTRO", ""},
+                {"Dia " + (p.serverLevel().getDayTime() / 24000L + 1), "sigues aqui", "", ""}, {"", "CORRE", "", ""},
+                {"Elias", "no volvio", "", ""}, {"No queda", "nadie mas", "en la aldea", ""}, {"", "ESCUCHA", "", ""},
+                {"Mira arriba", "", "", ""}, {"Ya vienen", "a por ti", "", ""}, {"TU CASA", "ARDERA", "", ""},
+                {"Soy yo", "el que", "te mira", ""}, {"", "No duermas", "", ""}, {"El Alto", "cuenta", "tus pasos", ""},
+                {"Que frio", "hace aqui", "verdad?", ""}, {"", "NO ESTAS", "A SALVO", ""}};
         escribir(p, pos, textos[p.getRandom().nextInt(textos.length)]);
         Logros.dar(p, "cartel");
     }
 
-    private static void escribir(ServerPlayer p, BlockPos pos, String[] lineas) {
+    static void escribir(ServerPlayer p, BlockPos pos, String[] lineas) {
         ServerLevel level = p.serverLevel();
         // gira el cartel hacia el jugador
         double ang = Math.toDegrees(Math.atan2(p.getZ() - pos.getZ() - 0.5, p.getX() - pos.getX() - 0.5)) - 90;
