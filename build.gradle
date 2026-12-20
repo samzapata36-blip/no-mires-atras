@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.umbra'
-version = '1.09'
+version = '1.12'
 base { archivesName = 'no_mires_atras-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
