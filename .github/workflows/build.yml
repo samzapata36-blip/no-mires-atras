@@ -5,6 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Descomprimir paquete.zip si existe
+        run: |
+          if [ -f paquete.zip ]; then unzip -oq paquete.zip; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
